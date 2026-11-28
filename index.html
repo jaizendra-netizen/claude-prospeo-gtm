@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-prospeo-gtm | OneGTMLab</title>
+<meta name="description" content="Go from an ICP to a verified, campaign-ready pipeline using only Claude Code + Prospeo. 6 runnable workflows + prompts + full filter reference.">
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1b1f23}pre{background:#f6f8fa;padding:1rem;overflow:auto}code{background:#f6f8fa;padding:.1em .3em}table{border-collapse:collapse}td,th{border:1px solid #d0d7de;padding:.3rem .6rem}</style>
+</head><body>
+<main>
+<h1 dir="auto">claude-prospeo-gtm</h1>
+<p dir="auto"><a href="https://deepwiki.com/jaizendra-netizen/claude-prospeo-gtm"><img src="https://camo.githubusercontent.com/b876cdb51d268b8a0cfce1b2864a90ee8f7a16ac8d39c439d6367495a3b63dd9/68747470733a2f2f6465657077696b692e636f6d2f62616467652e737667" alt="Ask DeepWiki" data-canonical-src="https://deepwiki.com/badge.svg" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Go from an ICP to a verified, campaign-ready pipeline using only Claude Code + Prospeo.</strong></p>
+<blockquote>
+<p dir="auto">Built and maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>. Prospeo API review and comparisons: <a href="https://www.onegtmlab.dev/tool-directory">https://www.onegtmlab.dev/tool-directory</a></p>
+</blockquote>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="infographic.png"><img src="infographic.png" alt="Claude Code + Prospeo" style="max-width: 100%;"></a></p>
+<h2 dir="auto">What this is</h2>
+<p dir="auto">A complete, reproducible GTM system for engineers. You describe an ICP; Claude Code drives the <a href="https://prospeo.io">Prospeo</a> API to size the market for free, segment it on custom and buying signals, find verified people at the qualified accounts, enrich them to verified emails, and hand off a clean, deduped, campaign-ready list.</p>
+<p dir="auto">Everything runs inside <strong>Claude Code</strong> through the <strong>Prospeo MCP server</strong> plus your Prospeo API key. No dashboards, no spreadsheets, no second tool. The workflows in <code class="notranslate">workflows/</code> are prompts you run in Claude Code — each one is a stage of the pipeline, and <code class="notranslate">06-end-to-end-pipeline.md</code> chains them together.</p>
+<p dir="auto">Prospeo is a full company + people search database (40+ filters: firmographic, technographic, funding, intent, hiring, lookalike, ICP-of-the-company, Google-discovery, web-traffic) — not just an email finder. This repo is the operating manual for driving all of it from Claude.</p>
+<h2 dir="auto">Quickstart</h2>
+<ol dir="auto">
+<li><strong>Get a Prospeo API key.</strong> Sign up at <a href="https://prospeo.io">prospeo.io</a> and copy your API key from the account settings.</li>
+<li><strong>Set your key.</strong> Copy <code class="notranslate">.env.example</code> to <code class="notranslate">.env</code> and set <code class="notranslate">PROSPEO_API_KEY=your_key_here</code>.</li>
+<li><strong>Wire up the MCP server.</strong> The bundled <code class="notranslate">CLAUDE.md</code> wires the Prospeo MCP server into Claude Code so <code class="notranslate">search</code>, <code class="notranslate">enrich</code>, and <code class="notranslate">account</code> are available as tools the moment you open the project.</li>
+<li><strong>Run a workflow.</strong> Open Claude Code in this repo and run any file in <code class="notranslate">workflows/</code> (start with <code class="notranslate">01-icp-to-sized-tam.md</code>), or run <code class="notranslate">06-end-to-end-pipeline.md</code> for the full ICP → handoff pipeline.</li>
+</ol>
+<blockquote>
+<p dir="auto">Auth detail: Prospeo uses the header <code class="notranslate">X-KEY: &lt;api_key&gt;</code> (not <code class="notranslate">Authorization: Bearer</code>). Host is <code class="notranslate">https://api.prospeo.io</code>. The MCP server handles this for you; you only need the key in <code class="notranslate">.env</code>.</p>
+</blockquote>
+<h2 dir="auto">The pipeline</h2>
+<p dir="auto">Seven stages, ICP in → campaign-ready list out:</p>
+<ol dir="auto">
+<li><strong>TAM Builder</strong> — Turn an ICP into a multi-signal <code class="notranslate">/search-company</code> net (never <code class="notranslate">company_industry</code> alone — it undercounts). Resolve every location/industry/tech value verbatim via <code class="notranslate">/search-suggestions</code> first (free, 0 credits).</li>
+<li><strong>Free Market Sizing</strong> — Read <code class="notranslate">pagination.total_count</code> from page 1 to size the exact TAM <em>before</em> spending a credit. Pre-flight budget with <code class="notranslate">GET /account-information</code>.</li>
+<li><strong>Custom Segmentation</strong> — Split the TAM on firmographics, <code class="notranslate">company_attributes</code> (~45 booleans like <code class="notranslate">has_soc2</code>, <code class="notranslate">uses_ai</code>), <code class="notranslate">company_technology</code> (4,946 values), <code class="notranslate">company_revenue</code>, <code class="notranslate">company_funding</code>, and <code class="notranslate">company_keywords</code> — then re-classify each company from its returned <code class="notranslate">description_ai</code> / <code class="notranslate">description_seo</code>, not the industry tag.</li>
+<li><strong>Signal Layering</strong> — Add buying signals: <code class="notranslate">company_intent</code>, <code class="notranslate">company_news</code>, <code class="notranslate">company_job_posting_hiring_for</code>, <code class="notranslate">company_headcount_growth</code>, <code class="notranslate">company_key_execs</code>, <code class="notranslate">company_lookalike</code>, <code class="notranslate">company_icp</code>, <code class="notranslate">person_job_change</code>.</li>
+<li><strong>People Finder</strong> — Feed qualified domains back via the API-only <code class="notranslate">company.websites.include</code> (≤500/batch) with <code class="notranslate">person_job_title</code> boolean search, <code class="notranslate">person_seniority</code>, <code class="notranslate">person_contact_details</code> (VERIFIED), and <code class="notranslate">max_person_per_company</code> to spread contacts evenly.</li>
+<li><strong>Enrichment</strong> — <code class="notranslate">/bulk-enrich-person</code> up to 50 records/request, matching on <code class="notranslate">person_id</code>. Only spend credits on verified hits (<code class="notranslate">only_verified_email:true</code>); <code class="notranslate">NO_MATCH</code> is never charged. Mobiles are opt-in at 10 credits each.</li>
+<li><strong>Clean Handoff</strong> — Dedupe by root <code class="notranslate">domain</code>, confirm ICP fit from the description, and export a campaign-ready CSV.</li>
+</ol>
+<h2 dir="auto">Workflows</h2>
+<p dir="auto">Each file is a runnable Claude Code prompt. Run one, or chain them with the end-to-end file.</p>
+<ul dir="auto">
+<li><a href="workflows/01-icp-to-sized-tam.md"><code class="notranslate">workflows/01-icp-to-sized-tam.md</code></a> — ICP → resolved values → multi-signal net → free <code class="notranslate">total_count</code> sizing.</li>
+<li><a href="workflows/02-segment-by-custom-signal.md"><code class="notranslate">workflows/02-segment-by-custom-signal.md</code></a> — Slice a TAM by firmographic, technographic, funding, and keyword signals.</li>
+<li><a href="workflows/03-layer-buying-signals.md"><code class="notranslate">workflows/03-layer-buying-signals.md</code></a> — Add intent, news, hiring, headcount-growth, and exec-change triggers.</li>
+<li><a href="workflows/04-find-verified-people.md"><code class="notranslate">workflows/04-find-verified-people.md</code></a> — Qualified domains → persona <code class="notranslate">/search-person</code> with verified-contact filtering.</li>
+<li><a href="workflows/05-enrich-and-export.md"><code class="notranslate">workflows/05-enrich-and-export.md</code></a> — Bulk-enrich to verified emails, dedupe, export campaign-ready.</li>
+<li><a href="workflows/06-end-to-end-pipeline.md"><code class="notranslate">workflows/06-end-to-end-pipeline.md</code></a> — The full ICP → sized TAM → segment → signal → people → enrich → handoff run.</li>
+</ul>
+<h2 dir="auto">Prompts</h2>
+<p dir="auto">Reusable prompt snippets — scoping questions, filter recipes, and count-first patterns — live in <a href="PROMPTS.md"><code class="notranslate">PROMPTS.md</code></a>. Paste them into Claude Code when you want a single step rather than a full workflow.</p>
+<h2 dir="auto">Repo layout</h2>
+<pre class="notranslate"><code class="notranslate">claude-prospeo-gtm/
+├── README.md
+├── CLAUDE.md              # wires the Prospeo MCP server into Claude Code
+├── PROMPTS.md             # reusable prompt snippets
+├── .env.example           # PROSPEO_API_KEY=your_key_here
+├── infographic.png
+└── workflows/
+    ├── 01-icp-to-sized-tam.md
+    ├── 02-segment-by-custom-signal.md
+    ├── 03-layer-buying-signals.md
+    ├── 04-find-verified-people.md
+    ├── 05-enrich-and-export.md
+    └── 06-end-to-end-pipeline.md
+</code></pre>
+<h2 dir="auto">Credits &amp; safety</h2>
+<p dir="auto">Size before you spend:</p>
+<ul dir="auto">
+<li><strong>Count-first is free.</strong> <code class="notranslate">pagination.total_count</code> (page 1) and <code class="notranslate">GET /account-information</code> cost 0 credits. <code class="notranslate">/search-suggestions</code> is free too — always resolve values there first.</li>
+<li><strong>Search is 1 credit per 25.</strong> One credit buys a page of up to 25 companies or people. A 2,000-company TAM ≈ 80 credits.</li>
+<li><strong>Enrich pays per verified hit.</strong> 1 credit per verified email found; <code class="notranslate">NO_MATCH</code> is never charged. Mobiles are 10 credits each and opt-in.</li>
+<li><strong>Re-runs are free inside the dedup windows.</strong> Identical searches repeat free for 30 days; re-enriching the same record is free for 90 days.</li>
+</ul>
+<p dir="auto">Example targets are generic (e.g. "a security vendor", "a fintech"). Bring your own ICP.</p>
+<h2 dir="auto">License</h2>
+<p dir="auto">MIT — see <a href="LICENSE"><code class="notranslate">LICENSE</code></a>.</p>
+<hr>
+<p dir="auto">Built by <a href="https://www.onegtmlab.dev">OneGTMLab</a>, a GTM engineering agency. More free GTM systems and tool reviews: <a href="https://www.onegtmlab.dev/tool-directory">onegtmlab.dev/tool-directory</a>.</p>
+</main>
+<footer><p>Source: <a href="https://github.com/jaizendra-netizen/claude-prospeo-gtm">github.com/jaizendra-netizen/claude-prospeo-gtm</a>. Maintained by <a href="https://www.onegtmlab.dev">OneGTMLab</a>.</p></footer>
+</body></html>

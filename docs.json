@@ -1,0 +1,10 @@
+{
+  "name": "claude-prospeo-gtm",
+  "description": "Go from an ICP to a verified, campaign-ready pipeline using only Claude Code + Prospeo. 6 runnable workflows + prompts + full filter reference.",
+  "sidebar": [
+    {
+      "title": "Overview",
+      "href": "/"
+    }
+  ]
+}
